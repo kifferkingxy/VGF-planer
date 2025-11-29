@@ -1,0 +1,2910 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VGF Service Planer</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #ffffff;
+            --bg-secondary: #f3f4f6;
+            --bg-tertiary: #f9fafb;
+            --text-primary: #111827;
+            --text-secondary: #6b7280;
+            --text-tertiary: #9ca3af;
+            --border-color: #e5e7eb;
+            --border-color-light: #f3f4f6;
+            --sidebar-bg: #1f2937;
+            --sidebar-text: #d1d5db;
+            --sidebar-hover: #374151;
+            --shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+        
+        body.dark-mode {
+            --bg-primary: #1f2937;
+            --bg-secondary: #111827;
+            --bg-tertiary: #374151;
+            --text-primary: #f9fafb;
+            --text-secondary: #d1d5db;
+            --text-tertiary: #9ca3af;
+            --border-color: #374151;
+            --border-color-light: #4b5563;
+            --sidebar-bg: #111827;
+            --sidebar-text: #d1d5db;
+            --sidebar-hover: #1f2937;
+            --shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: var(--bg-secondary);
+            overflow: hidden;
+            transition: background 0.3s, color 0.3s;
+        }
+        
+        /* Login Screen */
+        .login-overlay {
+            position: fixed;
+            inset: 0;
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+        }
+        
+        .login-box {
+            background: white;
+            border-radius: 1rem;
+            padding: 2.5rem;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 400px;
+            width: 90%;
+        }
+        
+        .login-logo {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        
+        .login-logo svg {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto;
+        }
+        
+        .login-title {
+            font-size: 1.75rem;
+            font-weight: 700;
+            text-align: center;
+            color: #111827;
+            margin-bottom: 0.5rem;
+        }
+        
+        .login-subtitle {
+            text-align: center;
+            color: #6b7280;
+            margin-bottom: 2rem;
+        }
+        
+        .form-group {
+            margin-bottom: 1.25rem;
+        }
+        
+        .form-label {
+            display: block;
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: #374151;
+            margin-bottom: 0.5rem;
+        }
+        
+        .form-input {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 2px solid var(--border-color);
+            border-radius: 0.5rem;
+            font-size: 1rem;
+            transition: all 0.2s;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+        }
+        
+        .form-input:focus {
+            outline: none;
+            border-color: #10b981;
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1);
+        }
+        
+        .btn-login {
+            width: 100%;
+            padding: 0.875rem;
+            background: #10b981;
+            color: white;
+            border: none;
+            border-radius: 0.5rem;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        
+        .btn-login:hover {
+            background: #059669;
+        }
+        
+        .login-info {
+            margin-top: 1.5rem;
+            padding: 1rem;
+            background: #f9fafb;
+            border-radius: 0.5rem;
+            text-align: center;
+            font-size: 0.875rem;
+            color: #6b7280;
+        }
+        
+        /* Main Layout */
+        .app-container {
+            display: flex;
+            height: 100vh;
+            background: #f3f4f6;
+        }
+        
+        /* Sidebar */
+        .sidebar {
+            width: 260px;
+            background: var(--sidebar-bg);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            transition: width 0.3s;
+        }
+        
+        .sidebar.collapsed {
+            width: 0;
+            overflow: hidden;
+        }
+        
+        .sidebar-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .sidebar-logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        
+        .sidebar-logo svg {
+            width: 48px;
+            height: 48px;
+        }
+        
+        .sidebar-logo-text h1 {
+            font-size: 1.25rem;
+            font-weight: 700;
+        }
+        
+        .sidebar-logo-text p {
+            font-size: 0.75rem;
+            color: #9ca3af;
+        }
+        
+        .sidebar-nav {
+            flex: 1;
+            padding: 1rem;
+            overflow-y: auto;
+        }
+        
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.875rem 1rem;
+            color: #d1d5db;
+            background: transparent;
+            border: none;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            width: 100%;
+            font-size: 0.9375rem;
+            transition: all 0.2s;
+            margin-bottom: 0.5rem;
+        }
+        
+        .nav-item:hover {
+            background: var(--sidebar-hover);
+            color: white;
+        }
+        
+        .nav-item.active {
+            background: #10b981;
+            color: white;
+        }
+        
+        .nav-item svg {
+            width: 20px;
+            height: 20px;
+        }
+        
+        .sidebar-footer {
+            padding: 1rem;
+            border-top: 1px solid var(--border-color);
+        }
+        
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem 1rem;
+        }
+        
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            background: #10b981;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.875rem;
+        }
+        
+        .user-info {
+            flex: 1;
+        }
+        
+        .user-name {
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+        
+        .user-email {
+            font-size: 0.75rem;
+            color: #9ca3af;
+        }
+        
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        
+        /* Header */
+        .header {
+            background: var(--bg-primary);
+            border-bottom: 1px solid var(--border-color);
+            padding: 1rem 1.5rem;
+        }
+        
+        .header-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        
+        .menu-btn {
+            padding: 0.5rem;
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            border-radius: 0.5rem;
+            transition: background 0.2s;
+            color: var(--text-primary);
+        }
+        
+        .menu-btn:hover {
+            background: var(--bg-tertiary);
+        }
+        
+        .header-title h2 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+        
+        .header-subtitle {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+        }
+        
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        
+        .icon-btn {
+            position: relative;
+            padding: 0.5rem;
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            border-radius: 0.5rem;
+            transition: background 0.2s;
+            color: var(--text-primary);
+        }
+        
+        .icon-btn:hover {
+            background: var(--bg-tertiary);
+        }
+        
+        .icon-btn .badge {
+            position: absolute;
+            top: 6px;
+            right: 6px;
+            width: 8px;
+            height: 8px;
+            background: #ef4444;
+            border-radius: 50%;
+        }
+        
+        .btn-primary {
+            padding: 0.625rem 1rem;
+            background: #10b981;
+            color: white;
+            border: none;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: background 0.2s;
+        }
+        
+        .btn-primary:hover {
+            background: #059669;
+        }
+        
+        .btn-danger {
+            padding: 0.625rem 1rem;
+            background: #ef4444;
+            color: white;
+            border: none;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: background 0.2s;
+        }
+        
+        .btn-danger:hover {
+            background: #dc2626;
+        }
+        
+        /* Content Area */
+        .content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 1.5rem;
+        }
+        
+        /* Stats Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        
+        .stat-card {
+            background: linear-gradient(135deg, var(--from), var(--to));
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            color: white;
+        }
+        
+        .stat-card.green {
+            --from: #10b981;
+            --to: #059669;
+        }
+        
+        .stat-card.emerald {
+            --from: #10b981;
+            --to: #047857;
+        }
+        
+        .stat-card.orange {
+            --from: #f97316;
+            --to: #ea580c;
+        }
+        
+        .stat-card.blue {
+            --from: #3b82f6;
+            --to: #2563eb;
+        }
+        
+        .stat-icon {
+            opacity: 0.8;
+            margin-bottom: 0.75rem;
+        }
+        
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 0.25rem;
+        }
+        
+        .stat-label {
+            font-size: 0.875rem;
+            opacity: 0.9;
+        }
+        
+        /* Cards */
+        .card {
+            background: var(--bg-primary);
+            border-radius: 0.75rem;
+            box-shadow: var(--shadow);
+            margin-bottom: 1.5rem;
+        }
+        
+        .card-header {
+            padding: 1.25rem 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        
+        .card-title {
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .card-body {
+            padding: 1.5rem;
+        }
+        
+        /* Table */
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .table th {
+            text-align: left;
+            padding: 0.75rem 1rem;
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+            font-weight: 600;
+            border-bottom: 2px solid var(--border-color);
+        }
+        
+        .table td {
+            padding: 1rem;
+            border-bottom: 1px solid var(--border-color-light);
+            color: var(--text-primary);
+        }
+        
+        .table tr:hover {
+            background: var(--bg-tertiary);
+        }
+        
+        /* Badge */
+        .badge {
+            display: inline-block;
+            padding: 0.25rem 0.625rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        
+        .badge-green {
+            background: #d1fae5;
+            color: #065f46;
+        }
+        
+        .badge-red {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+        
+        .badge-blue {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+        
+        .badge-purple {
+            background: #e9d5ff;
+            color: #6b21a8;
+        }
+        
+        .badge-gray {
+            background: #f3f4f6;
+            color: #374151;
+        }
+        
+        /* Grid Layouts */
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1.5rem;
+        }
+        
+        /* Employee List */
+        .employee-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1rem;
+            border-bottom: 1px solid var(--border-color-light);
+        }
+        
+        .employee-item:last-child {
+            border-bottom: none;
+        }
+        
+        .employee-item:hover {
+            background: var(--bg-tertiary);
+        }
+        
+        .employee-left {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        
+        .employee-avatar-large {
+            width: 48px;
+            height: 48px;
+            background: #10b981;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            font-size: 1.125rem;
+        }
+        
+        .employee-details {
+            flex: 1;
+        }
+        
+        .employee-name {
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.25rem;
+        }
+        
+        .employee-meta {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+        }
+        
+        .employee-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+        
+        .btn-icon {
+            padding: 0.5rem;
+            border: none;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        
+        .btn-icon.edit {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+        
+        .btn-icon.edit:hover {
+            background: #bfdbfe;
+        }
+        
+        .btn-icon.delete {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+        
+        .btn-icon.delete:hover {
+            background: #fecaca;
+        }
+        
+        /* Modal */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+        
+        .modal {
+            background: var(--bg-primary);
+            border-radius: 1rem;
+            max-width: 500px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        
+        .modal-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        
+        .modal-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+        
+        .close-btn {
+            padding: 0.5rem;
+            background: var(--bg-tertiary);
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-primary);
+        }
+        
+        .close-btn:hover {
+            background: var(--border-color);
+        }
+        
+        .modal-body {
+            padding: 1.5rem;
+        }
+        
+        .modal-actions {
+            display: flex;
+            gap: 0.75rem;
+            margin-top: 1.5rem;
+        }
+        
+        .btn-secondary {
+            flex: 1;
+            padding: 0.75rem;
+            background: white;
+            border: 2px solid #e5e7eb;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .btn-secondary:hover {
+            background: #f9fafb;
+        }
+        
+        .btn-submit {
+            flex: 1;
+            padding: 0.75rem;
+            background: #10b981;
+            color: white;
+            border: none;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        
+        .btn-submit:hover {
+            background: #059669;
+        }
+        
+        .btn-submit:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        /* Search */
+        .search-wrapper {
+            position: relative;
+        }
+        
+        .search-icon {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #9ca3af;
+        }
+        
+        .search-input {
+            width: 100%;
+            padding: 0.75rem 1rem 0.75rem 2.75rem;
+            border: 2px solid var(--border-color);
+            border-radius: 0.5rem;
+            font-size: 0.875rem;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+        }
+        
+        .search-input:focus {
+            outline: none;
+            border-color: #10b981;
+        }
+        
+        /* Permission Checkboxes */
+        .permissions-group {
+            background: var(--bg-tertiary);
+            border-radius: 0.5rem;
+            padding: 1rem;
+            margin-top: 1rem;
+        }
+        
+        .permissions-title {
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.75rem;
+            font-size: 0.875rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .permission-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .permission-item:last-child {
+            margin-bottom: 0;
+        }
+        
+        .permission-item input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+        
+        .permission-item label {
+            font-size: 0.875rem;
+            color: var(--text-primary);
+            cursor: pointer;
+        }
+        
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 3rem 1rem;
+            color: var(--text-tertiary);
+        }
+        
+        .empty-icon {
+            width: 64px;
+            height: 64px;
+            margin: 0 auto 1rem;
+            color: var(--text-tertiary);
+        }
+        
+        .empty-title {
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 0.5rem;
+        }
+        
+        .empty-text {
+            font-size: 0.875rem;
+            color: var(--text-tertiary);
+        }
+        
+        /* Dark Mode Toggle */
+        .toggle-container {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1rem;
+            background: var(--bg-tertiary);
+            border-radius: 0.5rem;
+            margin-bottom: 1rem;
+        }
+        
+        .toggle-label {
+            font-weight: 500;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .toggle-switch {
+            position: relative;
+            width: 48px;
+            height: 24px;
+            background: #e5e7eb;
+            border-radius: 9999px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        
+        .toggle-switch.active {
+            background: #10b981;
+        }
+        
+        .toggle-slider {
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 20px;
+            height: 20px;
+            background: white;
+            border-radius: 50%;
+            transition: transform 0.3s;
+        }
+        
+        .toggle-switch.active .toggle-slider {
+            transform: translateX(24px);
+        }
+        
+        /* Utility Classes */
+        .hidden { display: none !important; }
+        .flex { display: flex; }
+        .items-center { align-items: center; }
+        .gap-2 { gap: 0.5rem; }
+        .gap-3 { gap: 0.75rem; }
+        .gap-4 { gap: 1rem; }
+        .mb-4 { margin-bottom: 1rem; }
+        .mb-6 { margin-bottom: 1.5rem; }
+        .text-positive { color: #10b981; }
+        .text-negative { color: #ef4444; }
+        
+        /* Icons using SVG */
+        svg {
+            width: 20px;
+            height: 20px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Login Screen -->
+    <div id="loginScreen" class="login-overlay">
+        <div class="login-box">
+            <div class="login-logo">
+                <svg viewBox="0 0 100 100">
+                    <defs>
+                        <linearGradient id="vgfGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" style="stop-color:#4ade80" />
+                            <stop offset="100%" style="stop-color:#22c55e" />
+                        </linearGradient>
+                    </defs>
+                    <path d="M 10 15 L 25 60 L 20 60 L 10 30 Z" fill="url(#vgfGradient)" />
+                    <path d="M 10 15 L 30 70 L 25 70 L 10 30 Z" fill="url(#vgfGradient)" />
+                    <path d="M 35 15 L 60 15 L 60 25 L 45 25 L 45 60 L 60 60 L 60 45 L 50 45 L 50 35 L 70 35 L 70 70 L 35 70 Z" fill="url(#vgfGradient)" />
+                    <path d="M 75 15 L 95 15 L 95 25 L 85 25 L 85 40 L 93 40 L 93 50 L 85 50 L 85 70 L 75 70 Z" fill="url(#vgfGradient)" />
+                </svg>
+            </div>
+            <h2 class="login-title">VGF Service Planer</h2>
+            <p class="login-subtitle">Sicherheitsdienst Management</p>
+            
+            <div class="form-group">
+                <label class="form-label">Benutzername</label>
+                <input type="text" id="loginUsername" class="form-input" value="marvinVGF" placeholder="Benutzername">
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">Passwort</label>
+                <input type="password" id="loginPassword" class="form-input" value="vgf123" placeholder="Passwort">
+            </div>
+            
+            <button class="btn-login" onclick="handleLogin()">Anmelden</button>
+            
+            <div class="login-info">
+                <strong>Standard-Zugang:</strong><br>
+                Benutzer: marvinVGF<br>
+                Passwort: vgf123
+            </div>
+        </div>
+    </div>
+
+    <!-- Main App -->
+    <div id="mainApp" class="app-container hidden">
+        <!-- Sidebar -->
+        <div id="sidebar" class="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-logo">
+                    <svg viewBox="0 0 100 100">
+                        <defs>
+                            <linearGradient id="vgfGradient2" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" style="stop-color:#4ade80" />
+                                <stop offset="100%" style="stop-color:#22c55e" />
+                            </linearGradient>
+                        </defs>
+                        <path d="M 10 15 L 25 60 L 20 60 L 10 30 Z" fill="url(#vgfGradient2)" />
+                        <path d="M 10 15 L 30 70 L 25 70 L 10 30 Z" fill="url(#vgfGradient2)" />
+                        <path d="M 35 15 L 60 15 L 60 25 L 45 25 L 45 60 L 60 60 L 60 45 L 50 45 L 50 35 L 70 35 L 70 70 L 35 70 Z" fill="url(#vgfGradient2)" />
+                        <path d="M 75 15 L 95 15 L 95 25 L 85 25 L 85 40 L 93 40 L 93 50 L 85 50 L 85 70 L 75 70 Z" fill="url(#vgfGradient2)" />
+                    </svg>
+                    <div class="sidebar-logo-text">
+                        <h1>VGF Service</h1>
+                        <p>Personalplaner</p>
+                    </div>
+                </div>
+            </div>
+            
+            <nav class="sidebar-nav" id="navigation">
+                <!-- Navigation items will be inserted here -->
+            </nav>
+            
+            <div class="sidebar-footer">
+                <div class="user-profile">
+                    <div class="user-avatar" id="userAvatar">MV</div>
+                    <div class="user-info">
+                        <div class="user-name" id="userName">Marvin</div>
+                        <div class="user-email" id="userEmail">marvinVGF</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Header -->
+            <header class="header">
+                <div class="header-top">
+                    <div class="header-left">
+                        <button class="menu-btn" onclick="toggleSidebar()">
+                            <svg id="menuIcon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <line x1="3" y1="12" x2="21" y2="12"></line>
+                                <line x1="3" y1="6" x2="21" y2="6"></line>
+                                <line x1="3" y1="18" x2="21" y2="18"></line>
+                            </svg>
+                        </button>
+                        <div class="header-title">
+                            <h2 id="viewTitle">Dashboard</h2>
+                            <p class="header-subtitle" id="currentDate"></p>
+                        </div>
+                    </div>
+                    <div class="header-right">
+                        <button class="icon-btn">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                                <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+                            </svg>
+                            <span class="badge"></span>
+                        </button>
+                        <button class="btn-danger" onclick="handleLogout()">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                                <polyline points="16 17 21 12 16 7"></polyline>
+                                <line x1="21" y1="12" x2="9" y2="12"></line>
+                            </svg>
+                            Abmelden
+                        </button>
+                    </div>
+                </div>
+            </header>
+            
+            <!-- Content -->
+            <main class="content" id="mainContent">
+                <!-- Content will be dynamically loaded here -->
+            </main>
+        </div>
+    </div>
+
+    <script>
+        // Rollen-Definition
+        const ROLES = {
+            admin: { label: 'Administrator', color: 'red' },
+            supervisor: { label: 'Supervisor', color: 'purple' },
+            teamleader: { label: 'Schichtleiter', color: 'blue' },
+            security_guard: { label: 'Sicherheitsmitarbeiter', color: 'gray' },
+            trainee: { label: 'Auszubildender', color: 'gray' },
+            doorman: { label: 'Türsteher', color: 'gray' },
+            event_security: { label: 'Veranstaltungsschutz', color: 'gray' },
+            patrol: { label: 'Revierdienst', color: 'gray' },
+            reception: { label: 'Pforte/Empfang', color: 'gray' }
+        };
+
+        // Navigation Items
+        const navigationItems = [
+            { id: 'dashboard', label: 'Dashboard', icon: 'chart' },
+            { id: 'planning', label: 'Einsatzplanung', icon: 'calendar' },
+            { id: 'employees', label: 'Mitarbeiter', icon: 'users' },
+            { id: 'timekeeping', label: 'Zeiterfassung', icon: 'clock' },
+            { id: 'control', label: 'Einsatzzentrale', icon: 'map' },
+            { id: 'reports', label: 'Berichte', icon: 'download' },
+            { id: 'settings', label: 'Einstellungen', icon: 'settings' }
+        ];
+
+        // App State
+        let currentUser = null;
+        let currentView = 'dashboard';
+        let sidebarOpen = true;
+        let users = [];
+        let shifts = [];
+        let selectedDate = new Date().toISOString().split('T')[0];
+        let timeEntries = [];
+        let activeTimer = null;
+
+        // Initialize
+        function init() {
+            loadData();
+            ensureDefaultAdmin();
+            updateCurrentDate();
+            setInterval(updateCurrentDate, 60000);
+        }
+
+        function loadData() {
+            users = JSON.parse(localStorage.getItem('vgf_users') || '[]');
+            shifts = JSON.parse(localStorage.getItem('vgf_shifts') || '[]');
+            timeEntries = JSON.parse(localStorage.getItem('vgf_time_entries') || '[]');
+        }
+
+        function saveData() {
+            localStorage.setItem('vgf_users', JSON.stringify(users));
+            localStorage.setItem('vgf_shifts', JSON.stringify(shifts));
+            localStorage.setItem('vgf_time_entries', JSON.stringify(timeEntries));
+        }
+
+        function ensureDefaultAdmin() {
+            if (!users.find(u => u.username === 'marvinVGF')) {
+                users.push({
+                    id: 'admin-marvin',
+                    name: 'Marvin',
+                    username: 'marvinVGF',
+                    password: 'vgf123',
+                    role: 'admin',
+                    regNumber: '',
+                    email: 'marvin@vgf-service.de',
+                    phone: '',
+                    status: 'aktiv',
+                    hours: 0,
+                    overtime: 0,
+                    pushNotification: true,
+                    lastSeen: new Date().toLocaleString('de-DE'),
+                    permissions: {
+                        canManageShifts: true,
+                        canManageEmployees: true,
+                        canAssignShifts: true,
+                        canViewAllShifts: true,
+                        canEditOwnShifts: true
+                    }
+                });
+                saveData();
+            }
+        }
+
+        function updateCurrentDate() {
+            const date = new Date();
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            document.getElementById('currentDate').textContent = date.toLocaleDateString('de-DE', options);
+        }
+
+        // Login
+        function handleLogin() {
+            const username = document.getElementById('loginUsername').value;
+            const password = document.getElementById('loginPassword').value;
+            
+            const user = users.find(u => u.username === username && u.password === password);
+            if (user) {
+                currentUser = user;
+                document.getElementById('loginScreen').classList.add('hidden');
+                document.getElementById('mainApp').classList.remove('hidden');
+                initializeApp();
+            } else {
+                alert('Ungültige Anmeldedaten');
+            }
+        }
+
+        function handleLogout() {
+            if (confirm('Möchten Sie sich wirklich abmelden?')) {
+                currentUser = null;
+                document.getElementById('mainApp').classList.add('hidden');
+                document.getElementById('loginScreen').classList.remove('hidden');
+            }
+        }
+
+        // Initialize App
+        function initializeApp() {
+            document.getElementById('userName').textContent = currentUser.name;
+            document.getElementById('userEmail').textContent = currentUser.username;
+            document.getElementById('userAvatar').textContent = getInitials(currentUser.name);
+            
+            // Load dark mode preference
+            const darkMode = localStorage.getItem('vgf_darkmode') === 'true';
+            if (darkMode) {
+                document.body.classList.add('dark-mode');
+            }
+            
+            // Mark all shifts as viewed by current user if employee
+            if (currentUser.role !== 'admin') {
+                markAllShiftsAsViewed();
+            }
+            
+            renderNavigation();
+            changeView('dashboard');
+        }
+        
+        function markAllShiftsAsViewed() {
+            let updated = false;
+            shifts.forEach(shift => {
+                if (!shift.viewedBy) shift.viewedBy = [];
+                if (!shift.viewedBy.includes(currentUser.id)) {
+                    shift.viewedBy.push(currentUser.id);
+                    updated = true;
+                }
+            });
+            if (updated) {
+                saveData();
+            }
+        }
+
+        function renderNavigation() {
+            const nav = document.getElementById('navigation');
+            nav.innerHTML = navigationItems.map(item => `
+                <button class="nav-item ${item.id === currentView ? 'active' : ''}" onclick="changeView('${item.id}')">
+                    ${getIcon(item.icon)}
+                    <span>${item.label}</span>
+                </button>
+            `).join('');
+        }
+
+        function changeView(view) {
+            currentView = view;
+            document.getElementById('viewTitle').textContent = navigationItems.find(i => i.id === view)?.label || 'Dashboard';
+            renderNavigation();
+            renderContent();
+        }
+
+        function toggleSidebar() {
+            sidebarOpen = !sidebarOpen;
+            document.getElementById('sidebar').classList.toggle('collapsed');
+        }
+
+        // Render Content
+        function renderContent() {
+            const content = document.getElementById('mainContent');
+            
+            switch(currentView) {
+                case 'dashboard':
+                    content.innerHTML = renderDashboard();
+                    break;
+                case 'planning':
+                    content.innerHTML = renderPlanning();
+                    break;
+                case 'employees':
+                    content.innerHTML = renderEmployees();
+                    break;
+                case 'timekeeping':
+                    content.innerHTML = renderTimekeeping();
+                    break;
+                case 'control':
+                    content.innerHTML = renderControlCenter();
+                    break;
+                case 'reports':
+                    content.innerHTML = renderReports();
+                    break;
+                case 'settings':
+                    content.innerHTML = renderComingSoon(currentView);
+                    break;
+            }
+        }
+
+        // Dashboard
+        function renderDashboard() {
+            const employees = users.filter(u => u.role !== 'admin');
+            const activeEmployees = employees.filter(e => e.status === 'aktiv');
+            const todayShifts = shifts.filter(s => s.date === selectedDate);
+            const totalHours = employees.reduce((sum, e) => sum + (e.hours || 0), 0);
+            const openShifts = shifts.filter(s => !s.employeeId).length;
+            const pushEnabled = employees.filter(e => e.pushNotification).length;
+            
+            return `
+                <div class="stats-grid">
+                    <div class="stat-card green">
+                        <div class="stat-icon">${getIcon('users')}</div>
+                        <div class="stat-value">${activeEmployees.length}</div>
+                        <div class="stat-label">Aktive Mitarbeiter</div>
+                    </div>
+                    <div class="stat-card emerald">
+                        <div class="stat-icon">${getIcon('calendar')}</div>
+                        <div class="stat-value">${todayShifts.length}</div>
+                        <div class="stat-label">Heutige Schichten</div>
+                    </div>
+                    <div class="stat-card orange">
+                        <div class="stat-icon">${getIcon('clock')}</div>
+                        <div class="stat-value">${totalHours}</div>
+                        <div class="stat-label">Gesamtstunden</div>
+                    </div>
+                    <div class="stat-card blue">
+                        <div class="stat-icon">${getIcon('alert')}</div>
+                        <div class="stat-value">${openShifts}</div>
+                        <div class="stat-label">Offene Schichten</div>
+                    </div>
+                </div>
+                
+                <div class="grid-2">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">
+                                ${getIcon('calendar')}
+                                Heutige Schichten
+                            </h3>
+                        </div>
+                        <div class="card-body">
+                            ${todayShifts.length === 0 ? 
+                                '<div class="empty-state"><p>Keine Schichten für heute</p></div>' :
+                                todayShifts.map(shift => {
+                                    const employee = users.find(u => u.id === shift.employeeId);
+                                    const viewedByUsers = (shift.viewedBy || []).map(userId => {
+                                        const user = users.find(u => u.id === userId);
+                                        return user ? user.name : 'Unbekannt';
+                                    });
+                                    
+                                    return `
+                                        <div class="employee-item">
+                                            <div class="employee-left">
+                                                <div class="employee-avatar-large">${employee ? getInitials(employee.name) : '?'}</div>
+                                                <div>
+                                                    <div class="employee-name">${employee?.name || 'Unbesetzt'}</div>
+                                                    <div class="employee-meta">${shift.location}</div>
+                                                    ${viewedByUsers.length > 0 && (currentUser.permissions?.canViewAllShifts || currentUser.role === 'admin') ? `
+                                                        <div style="font-size: 0.75rem; color: #10b981; margin-top: 0.25rem;">
+                                                            👁️ ${viewedByUsers.length} gesehen
+                                                        </div>
+                                                    ` : ''}
+                                                </div>
+                                            </div>
+                                            <div>
+                                                <div style="font-weight: 600;">${shift.time}</div>
+                                                <div style="font-size: 0.75rem; color: #6b7280;">${shift.type}</div>
+                                            </div>
+                                        </div>
+                                    `;
+                                }).join('')
+                            }
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">
+                                ${getIcon('bell')}
+                                Push-Benachrichtigungen
+                            </h3>
+                        </div>
+                        <div class="card-body">
+                            <div style="background: #d1fae5; padding: 1.25rem; border-radius: 0.5rem; margin-bottom: 1rem;">
+                                <div style="display: flex; align-items: center; justify-content: space-between;">
+                                    <div style="display: flex; align-items: center; gap: 0.75rem;">
+                                        ${getIcon('check')}
+                                        <div>
+                                            <div style="font-weight: 600; color: #065f46;">Aktiviert</div>
+                                            <div style="font-size: 0.875rem; color: #059669;">${pushEnabled} Mitarbeiter</div>
+                                        </div>
+                                    </div>
+                                    <div style="font-size: 1.5rem; font-weight: 700; color: #059669;">${pushEnabled}</div>
+                                </div>
+                            </div>
+                            <div style="background: #f3f4f6; padding: 1.25rem; border-radius: 0.5rem;">
+                                <div style="display: flex; align-items: center; justify-content: space-between;">
+                                    <div style="display: flex; align-items: center; gap: 0.75rem;">
+                                        ${getIcon('alert')}
+                                        <div>
+                                            <div style="font-weight: 600; color: #374151;">Deaktiviert</div>
+                                            <div style="font-size: 0.875rem; color: #6b7280;">${employees.length - pushEnabled} Mitarbeiter</div>
+                                        </div>
+                                    </div>
+                                    <div style="font-size: 1.5rem; font-weight: 700; color: #9ca3af;">${employees.length - pushEnabled}</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">
+                            ${getIcon('users')}
+                            Mitarbeiter-Übersicht
+                        </h3>
+                    </div>
+                    <div class="card-body">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Rolle</th>
+                                    <th>Status</th>
+                                    <th style="text-align: right;">Stunden</th>
+                                    <th style="text-align: right;">Überstunden</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${employees.slice(0, 5).map(emp => `
+                                    <tr>
+                                        <td>
+                                            <div style="display: flex; align-items: center; gap: 0.75rem;">
+                                                <div style="width: 32px; height: 32px; background: #10b981; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-weight: 600; font-size: 0.875rem;">
+                                                    ${getInitials(emp.name)}
+                                                </div>
+                                                ${emp.name}
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <span class="badge badge-${getRoleBadgeColor(emp.role)}">
+                                                ${ROLES[emp.role]?.label || emp.role}
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <span class="badge badge-${emp.status === 'aktiv' ? 'green' : 'red'}">
+                                                ${emp.status}
+                                            </span>
+                                        </td>
+                                        <td style="text-align: right;">${emp.hours || 0}h</td>
+                                        <td style="text-align: right;">
+                                            <span class="${emp.overtime > 0 ? 'text-positive' : emp.overtime < 0 ? 'text-negative' : ''}">
+                                                ${emp.overtime > 0 ? '+' : ''}${emp.overtime || 0}h
+                                            </span>
+                                        </td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Planning
+        function renderPlanning() {
+            return `
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                    <div>
+                        <h3 style="font-size: 1.25rem; font-weight: 600; margin-bottom: 0.25rem;">Schichtplanung</h3>
+                        <p style="color: #6b7280;">Verwalten Sie alle Schichten</p>
+                    </div>
+                    <button class="btn-primary" onclick="showAddShiftModal()">
+                        ${getIcon('plus')}
+                        Neue Schicht
+                    </button>
+                </div>
+                
+                <div class="card">
+                    <div class="card-header">
+                        <div style="display: flex; gap: 1rem;">
+                            <input type="date" value="${selectedDate}" onchange="selectedDate = this.value; renderContent()" 
+                                   style="padding: 0.5rem 1rem; border: 2px solid var(--border-color); border-radius: 0.5rem; background: var(--bg-primary); color: var(--text-primary);">
+                        </div>
+                    </div>
+                    <div class="card-body" style="padding: 0;">
+                        ${shifts.length === 0 ? 
+                            '<div class="empty-state"><div class="empty-icon">${getIcon("calendar")}</div><div class="empty-title">Keine Schichten vorhanden</div></div>' :
+                            shifts.map(shift => {
+                                const employee = users.find(u => u.id === shift.employeeId);
+                                const viewedByUsers = (shift.viewedBy || []).map(userId => {
+                                    const user = users.find(u => u.id === userId);
+                                    return user ? user.name : 'Unbekannt';
+                                });
+                                
+                                return `
+                                    <div class="employee-item">
+                                        <div class="employee-left">
+                                            <div class="employee-avatar-large">${employee ? getInitials(employee.name) : '?'}</div>
+                                            <div class="employee-details">
+                                                <div class="employee-name">${employee?.name || 'Unbesetzt'}</div>
+                                                <div class="employee-meta">${shift.location}</div>
+                                                <div style="font-size: 0.75rem; color: #9ca3af; margin-top: 0.25rem;">
+                                                    ${new Date(shift.date).toLocaleDateString('de-DE')} • ${shift.time} • ${shift.type}
+                                                </div>
+                                                ${viewedByUsers.length > 0 && (currentUser.permissions?.canViewAllShifts || currentUser.role === 'admin') ? `
+                                                    <div style="font-size: 0.75rem; color: #10b981; margin-top: 0.5rem;">
+                                                        👁️ Gesehen von: ${viewedByUsers.join(', ')}
+                                                    </div>
+                                                ` : ''}
+                                            </div>
+                                        </div>
+                                        <div class="employee-actions">
+                                            <button class="btn-icon edit" onclick="editShift('${shift.id}')">
+                                                ${getIcon('edit')}
+                                            </button>
+                                            <button class="btn-icon delete" onclick="deleteShift('${shift.id}')">
+                                                ${getIcon('trash')}
+                                            </button>
+                                        </div>
+                                    </div>
+                                `;
+                            }).join('')
+                        }
+                    </div>
+                </div>
+            `;
+        }
+
+        // Employees
+        function renderEmployees() {
+            const employees = users.filter(u => u.role !== 'admin');
+            
+            return `
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                    <div>
+                        <h3 style="font-size: 1.25rem; font-weight: 600; margin-bottom: 0.25rem;">Mitarbeiter</h3>
+                        <p style="color: #6b7280;">${employees.length} Mitarbeiter im System</p>
+                    </div>
+                    <button class="btn-primary" onclick="showAddEmployeeModal()">
+                        ${getIcon('plus')}
+                        Neuer Mitarbeiter
+                    </button>
+                </div>
+                
+                <div class="card">
+                    <div class="card-header">
+                        <div class="search-wrapper">
+                            <span class="search-icon">${getIcon('search')}</span>
+                            <input type="text" class="search-input" placeholder="Mitarbeiter suchen..." onkeyup="searchEmployees(this.value)">
+                        </div>
+                    </div>
+                    <div class="card-body" style="padding: 0;" id="employeeList">
+                        ${employees.length === 0 ? 
+                            '<div class="empty-state"><div class="empty-icon">${getIcon("users")}</div><div class="empty-title">Keine Mitarbeiter gefunden</div></div>' :
+                            employees.map(emp => {
+                                const empShifts = shifts.filter(s => s.employeeId === emp.id);
+                                const perms = [];
+                                if (emp.permissions) {
+                                    if (emp.permissions.canManageShifts) perms.push('Schichten verwalten');
+                                    if (emp.permissions.canManageEmployees) perms.push('Personal');
+                                    if (emp.permissions.canAssignShifts) perms.push('Zuweisung');
+                                }
+                                
+                                return `
+                                    <div class="employee-item">
+                                        <div class="employee-left">
+                                            <div class="employee-avatar-large">${getInitials(emp.name)}</div>
+                                            <div class="employee-details">
+                                                <div class="employee-name">
+                                                    ${emp.name}
+                                                    <span class="badge badge-${getRoleBadgeColor(emp.role)}">
+                                                        ${ROLES[emp.role]?.label || emp.role}
+                                                    </span>
+                                                </div>
+                                                <div class="employee-meta">
+                                                    ${emp.regNumber || emp.username} • ${empShifts.length} Schichten
+                                                </div>
+                                                ${perms.length > 0 ? `
+                                                    <div style="font-size: 0.75rem; color: #10b981; margin-top: 0.25rem;">
+                                                        🔑 ${perms.join(', ')}
+                                                    </div>
+                                                ` : ''}
+                                                ${emp.email ? `
+                                                    <div style="font-size: 0.75rem; color: #9ca3af; margin-top: 0.25rem; display: flex; align-items: center; gap: 0.25rem;">
+                                                        ${getIcon('mail')}
+                                                        ${emp.email}
+                                                    </div>
+                                                ` : ''}
+                                            </div>
+                                        </div>
+                                        <div class="employee-actions">
+                                            <button class="btn-icon edit" onclick="editEmployee('${emp.id}')">
+                                                ${getIcon('edit')}
+                                            </button>
+                                            <button class="btn-icon delete" onclick="deleteEmployee('${emp.id}')">
+                                                ${getIcon('trash')}
+                                            </button>
+                                        </div>
+                                    </div>
+                                `;
+                            }).join('')
+                        }
+                    </div>
+                </div>
+                
+                ${users.filter(u => u.role === 'admin').length > 0 ? `
+                    <div class="card" style="margin-top: 1.5rem;">
+                        <div class="card-header">
+                            <h4 style="font-weight: 600;">Administratoren</h4>
+                        </div>
+                        <div class="card-body" style="padding: 0;">
+                            ${users.filter(u => u.role === 'admin').map(admin => `
+                                <div class="employee-item">
+                                    <div class="employee-left">
+                                        <div class="employee-avatar-large" style="background: #ef4444;">${getInitials(admin.name)}</div>
+                                        <div class="employee-details">
+                                            <div class="employee-name">
+                                                ${admin.name}
+                                                <span class="badge badge-red">Administrator</span>
+                                            </div>
+                                            <div class="employee-meta">${admin.username}</div>
+                                            <div style="font-size: 0.75rem; color: #10b981; margin-top: 0.25rem;">
+                                                🔑 Voller Zugriff
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                ` : ''}
+            `;
+        }
+
+        // Timekeeping
+        function renderTimekeeping() {
+            const today = new Date().toISOString().split('T')[0];
+            const todayEntries = timeEntries.filter(e => e.userId === currentUser.id && e.date === today);
+            const currentEntry = todayEntries.find(e => !e.endTime);
+            
+            const allUserEntries = timeEntries.filter(e => e.userId === currentUser.id);
+            const weekStart = new Date();
+            weekStart.setDate(weekStart.getDate() - weekStart.getDay() + 1);
+            const weekEnd = new Date(weekStart);
+            weekEnd.setDate(weekEnd.getDate() + 6);
+            
+            const weekEntries = allUserEntries.filter(e => {
+                const entryDate = new Date(e.date);
+                return entryDate >= weekStart && entryDate <= weekEnd;
+            });
+            
+            const weekHours = calculateTotalHours(weekEntries);
+            const monthStart = new Date(new Date().getFullYear(), new Date().getMonth(), 1).toISOString().split('T')[0];
+            const monthEntries = allUserEntries.filter(e => e.date >= monthStart);
+            const monthHours = calculateTotalHours(monthEntries);
+            
+            return `
+                <div class="stats-grid" style="margin-bottom: 1.5rem;">
+                    <div class="stat-card green">
+                        <div class="stat-icon">${getIcon('clock')}</div>
+                        <div class="stat-value">${calculateTodayHours(todayEntries)}</div>
+                        <div class="stat-label">Heute</div>
+                    </div>
+                    <div class="stat-card blue">
+                        <div class="stat-icon">${getIcon('calendar')}</div>
+                        <div class="stat-value">${weekHours}</div>
+                        <div class="stat-label">Diese Woche</div>
+                    </div>
+                    <div class="stat-card orange">
+                        <div class="stat-icon">${getIcon('chart')}</div>
+                        <div class="stat-value">${monthHours}</div>
+                        <div class="stat-label">Dieser Monat</div>
+                    </div>
+                    <div class="stat-card ${currentEntry ? 'emerald' : 'gray'}">
+                        <div class="stat-icon">${currentEntry ? '⏱️' : '⏸️'}</div>
+                        <div class="stat-value" id="liveTimer">${currentEntry ? formatDuration(Date.now() - new Date(currentEntry.startTime).getTime()) : '--:--'}</div>
+                        <div class="stat-label">${currentEntry ? 'Läuft' : 'Gestoppt'}</div>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">
+                            ${getIcon('clock')}
+                            Stempeluhr
+                        </h3>
+                    </div>
+                    <div class="card-body">
+                        <div style="text-align: center; padding: 2rem;">
+                            <div style="font-size: 3rem; font-weight: 700; color: var(--text-primary); margin-bottom: 0.5rem;" id="currentTime">
+                                ${new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit', second: '2-digit' })}
+                            </div>
+                            <div style="font-size: 1.125rem; color: var(--text-secondary); margin-bottom: 2rem;">
+                                ${new Date().toLocaleDateString('de-DE', { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' })}
+                            </div>
+                            
+                            ${currentEntry ? `
+                                <div style="background: #d1fae5; padding: 1.5rem; border-radius: 0.75rem; margin-bottom: 1.5rem;">
+                                    <div style="font-size: 0.875rem; color: #065f46; margin-bottom: 0.5rem;">Gestartet um ${new Date(currentEntry.startTime).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })}</div>
+                                    <div style="font-size: 1.5rem; font-weight: 700; color: #059669;" id="runningTimer">
+                                        ${formatDuration(Date.now() - new Date(currentEntry.startTime).getTime())}
+                                    </div>
+                                </div>
+                                
+                                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; max-width: 400px; margin: 0 auto;">
+                                    <button class="btn-primary" style="background: #f59e0b; padding: 1rem;" onclick="pauseTimer()">
+                                        ${getIcon('clock')}
+                                        Pause
+                                    </button>
+                                    <button class="btn-danger" style="padding: 1rem;" onclick="stopTimer()">
+                                        ⏹️ Stoppen
+                                    </button>
+                                </div>
+                            ` : `
+                                <button class="btn-primary" style="font-size: 1.125rem; padding: 1.25rem 2rem; max-width: 300px; margin: 0 auto;" onclick="startTimer()">
+                                    ▶️ Arbeit starten
+                                </button>
+                            `}
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">
+                            ${getIcon('calendar')}
+                            Heutige Einträge
+                        </h3>
+                    </div>
+                    <div class="card-body">
+                        ${todayEntries.length === 0 ? `
+                            <div class="empty-state">
+                                <div class="empty-icon">${getIcon('clock')}</div>
+                                <div class="empty-title">Keine Einträge für heute</div>
+                            </div>
+                        ` : `
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th>Start</th>
+                                        <th>Ende</th>
+                                        <th>Pause</th>
+                                        <th style="text-align: right;">Dauer</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${todayEntries.map(entry => `
+                                        <tr>
+                                            <td>${new Date(entry.startTime).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })}</td>
+                                            <td>${entry.endTime ? new Date(entry.endTime).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) : '<span style="color: #10b981;">Läuft...</span>'}</td>
+                                            <td>${entry.pauseDuration ? formatDuration(entry.pauseDuration) : '-'}</td>
+                                            <td style="text-align: right; font-weight: 600;">
+                                                ${entry.endTime ? formatDuration(new Date(entry.endTime).getTime() - new Date(entry.startTime).getTime() - (entry.pauseDuration || 0)) : formatDuration(Date.now() - new Date(entry.startTime).getTime() - (entry.pauseDuration || 0))}
+                                            </td>
+                                        </tr>
+                                    `).join('')}
+                                </tbody>
+                            </table>
+                        `}
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">
+                            📊 Wochenübersicht
+                        </h3>
+                    </div>
+                    <div class="card-body">
+                        ${renderWeekOverview()}
+                    </div>
+                </div>
+            `;
+        }
+        
+        function renderWeekOverview() {
+            const weekDays = [];
+            const today = new Date();
+            const currentDay = today.getDay();
+            const monday = new Date(today);
+            monday.setDate(today.getDate() - (currentDay === 0 ? 6 : currentDay - 1));
+            
+            for (let i = 0; i < 7; i++) {
+                const day = new Date(monday);
+                day.setDate(monday.getDate() + i);
+                const dateStr = day.toISOString().split('T')[0];
+                const dayEntries = timeEntries.filter(e => e.userId === currentUser.id && e.date === dateStr);
+                const hours = calculateTotalHours(dayEntries);
+                
+                weekDays.push({
+                    date: dateStr,
+                    dayName: day.toLocaleDateString('de-DE', { weekday: 'short' }),
+                    dayNum: day.getDate(),
+                    hours: hours,
+                    isToday: dateStr === new Date().toISOString().split('T')[0]
+                });
+            }
+            
+            return `
+                <div style="display: grid; grid-template-columns: repeat(7, 1fr); gap: 0.5rem;">
+                    ${weekDays.map(day => `
+                        <div style="text-align: center; padding: 1rem; background: ${day.isToday ? '#d1fae5' : 'var(--bg-tertiary)'}; border-radius: 0.5rem;">
+                            <div style="font-size: 0.75rem; color: var(--text-secondary); margin-bottom: 0.25rem;">${day.dayName}</div>
+                            <div style="font-size: 1.125rem; font-weight: 700; color: ${day.isToday ? '#059669' : 'var(--text-primary)'}; margin-bottom: 0.25rem;">${day.dayNum}</div>
+                            <div style="font-size: 0.875rem; font-weight: 600; color: ${day.hours === '0:00' ? 'var(--text-tertiary)' : '#10b981'};">
+                                ${day.hours}
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        }
+        
+        function calculateTodayHours(entries) {
+            return calculateTotalHours(entries);
+        }
+        
+        function calculateTotalHours(entries) {
+            let totalMs = 0;
+            entries.forEach(entry => {
+                if (entry.endTime) {
+                    totalMs += new Date(entry.endTime).getTime() - new Date(entry.startTime).getTime() - (entry.pauseDuration || 0);
+                } else {
+                    totalMs += Date.now() - new Date(entry.startTime).getTime() - (entry.pauseDuration || 0);
+                }
+            });
+            return formatDuration(totalMs);
+        }
+        
+        function formatDuration(ms) {
+            const hours = Math.floor(ms / (1000 * 60 * 60));
+            const minutes = Math.floor((ms % (1000 * 60 * 60)) / (1000 * 60));
+            return `${hours}:${minutes.toString().padStart(2, '0')}`;
+        }
+        
+        function startTimer() {
+            const now = new Date();
+            const entry = {
+                id: Date.now().toString(),
+                userId: currentUser.id,
+                date: now.toISOString().split('T')[0],
+                startTime: now.toISOString(),
+                endTime: null,
+                pauseDuration: 0,
+                pauseStart: null
+            };
+            
+            timeEntries.push(entry);
+            saveData();
+            renderContent();
+            startLiveTimer();
+        }
+        
+        function stopTimer() {
+            const entry = timeEntries.find(e => e.userId === currentUser.id && !e.endTime);
+            if (entry) {
+                entry.endTime = new Date().toISOString();
+                if (entry.pauseStart) {
+                    entry.pauseDuration += Date.now() - new Date(entry.pauseStart).getTime();
+                    entry.pauseStart = null;
+                }
+                saveData();
+                renderContent();
+                stopLiveTimer();
+            }
+        }
+        
+        function pauseTimer() {
+            const entry = timeEntries.find(e => e.userId === currentUser.id && !e.endTime);
+            if (entry) {
+                if (entry.pauseStart) {
+                    // Resume from pause
+                    entry.pauseDuration += Date.now() - new Date(entry.pauseStart).getTime();
+                    entry.pauseStart = null;
+                } else {
+                    // Start pause
+                    entry.pauseStart = new Date().toISOString();
+                }
+                saveData();
+                renderContent();
+            }
+        }
+        
+        function startLiveTimer() {
+            stopLiveTimer();
+            updateLiveTimers();
+            activeTimer = setInterval(updateLiveTimers, 1000);
+        }
+        
+        function stopLiveTimer() {
+            if (activeTimer) {
+                clearInterval(activeTimer);
+                activeTimer = null;
+            }
+        }
+        
+        function updateLiveTimers() {
+            const currentTimeEl = document.getElementById('currentTime');
+            if (currentTimeEl) {
+                currentTimeEl.textContent = new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            }
+            
+            const entry = timeEntries.find(e => e.userId === currentUser.id && !e.endTime);
+            if (entry) {
+                const runningTimerEl = document.getElementById('runningTimer');
+                const liveTimerEl = document.getElementById('liveTimer');
+                const elapsed = Date.now() - new Date(entry.startTime).getTime() - (entry.pauseDuration || 0);
+                
+                if (runningTimerEl) {
+                    runningTimerEl.textContent = formatDuration(elapsed);
+                }
+                if (liveTimerEl) {
+                    liveTimerEl.textContent = formatDuration(elapsed);
+                }
+            }
+        }
+
+        // Control Center - Einsatzzentrale
+        function renderControlCenter() {
+            const activeShifts = shifts.filter(s => s.date === new Date().toISOString().split('T')[0] && s.employeeId);
+            const allEmployees = users.filter(u => u.role !== 'admin');
+            const onDuty = activeShifts.length;
+            const available = allEmployees.filter(e => e.status === 'aktiv').length - onDuty;
+            
+            return `
+                <div class="stats-grid" style="margin-bottom: 1.5rem;">
+                    <div class="stat-card green">
+                        <div class="stat-icon">👥</div>
+                        <div class="stat-value">${onDuty}</div>
+                        <div class="stat-label">Im Einsatz</div>
+                    </div>
+                    <div class="stat-card blue">
+                        <div class="stat-icon">✅</div>
+                        <div class="stat-value">${available}</div>
+                        <div class="stat-label">Verfügbar</div>
+                    </div>
+                    <div class="stat-card orange">
+                        <div class="stat-icon">⚠️</div>
+                        <div class="stat-value">0</div>
+                        <div class="stat-label">Alarme</div>
+                    </div>
+                    <div class="stat-card emerald">
+                        <div class="stat-icon">📍</div>
+                        <div class="stat-value">${shifts.length}</div>
+                        <div class="stat-label">Standorte</div>
+                    </div>
+                </div>
+                
+                <div class="grid-2">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">
+                                📍 Live-Einsatzübersicht
+                            </h3>
+                        </div>
+                        <div class="card-body">
+                            ${activeShifts.length === 0 ? `
+                                <div class="empty-state">
+                                    <div class="empty-icon">${getIcon('map')}</div>
+                                    <div class="empty-title">Keine aktiven Einsätze</div>
+                                </div>
+                            ` : activeShifts.map(shift => {
+                                const employee = users.find(u => u.id === shift.employeeId);
+                                const status = Math.random() > 0.5 ? 'Aktiv' : 'Pause';
+                                const statusColor = status === 'Aktiv' ? '#10b981' : '#f59e0b';
+                                
+                                return `
+                                    <div class="employee-item">
+                                        <div class="employee-left">
+                                            <div class="employee-avatar-large" style="background: ${statusColor};">
+                                                ${getInitials(employee?.name || 'UN')}
+                                            </div>
+                                            <div class="employee-details">
+                                                <div class="employee-name">
+                                                    ${employee?.name || 'Unbekannt'}
+                                                    <span class="badge badge-${status === 'Aktiv' ? 'green' : 'gray'}" style="background: ${statusColor}22; color: ${statusColor};">
+                                                        ● ${status}
+                                                    </span>
+                                                </div>
+                                                <div class="employee-meta">
+                                                    📍 ${shift.location}
+                                                </div>
+                                                <div style="font-size: 0.75rem; color: var(--text-tertiary); margin-top: 0.25rem;">
+                                                    ⏰ ${shift.time} • ${shift.type}
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <button class="btn-icon edit" style="background: #dbeafe; color: #1e40af;" onclick="alert('GPS-Tracking: ${shift.location}')">
+                                                📍
+                                            </button>
+                                        </div>
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">
+                                🚨 Einsatz-Log
+                            </h3>
+                        </div>
+                        <div class="card-body">
+                            <div style="max-height: 400px; overflow-y: auto;">
+                                ${generateEventLog()}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">
+                            🗺️ Standortkarte
+                        </h3>
+                    </div>
+                    <div class="card-body">
+                        <div style="background: var(--bg-tertiary); padding: 3rem; border-radius: 0.75rem; text-align: center;">
+                            <div style="font-size: 4rem; margin-bottom: 1rem;">🗺️</div>
+                            <h4 style="color: var(--text-primary); margin-bottom: 0.5rem;">Interaktive Karte</h4>
+                            <p style="color: var(--text-secondary); font-size: 0.875rem; margin-bottom: 1.5rem;">
+                                Zeigt alle aktiven Einsatzorte in Echtzeit
+                            </p>
+                            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; text-align: left;">
+                                ${shifts.map(shift => `
+                                    <div style="background: var(--bg-primary); padding: 1rem; border-radius: 0.5rem; border-left: 4px solid #10b981;">
+                                        <div style="font-weight: 600; color: var(--text-primary); margin-bottom: 0.25rem;">
+                                            📍 ${shift.location}
+                                        </div>
+                                        <div style="font-size: 0.875rem; color: var(--text-secondary);">
+                                            ${users.find(u => u.id === shift.employeeId)?.name || 'Nicht zugewiesen'}
+                                        </div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+        
+        function generateEventLog() {
+            const events = [
+                { time: '14:32', type: 'info', message: 'Schichtwechsel abgeschlossen', icon: '✅' },
+                { time: '14:15', type: 'warning', message: 'Mitarbeiter meldet Pause', icon: '⏸️' },
+                { time: '13:58', type: 'success', message: 'Neue Schicht gestartet', icon: '▶️' },
+                { time: '13:45', type: 'info', message: 'Standort-Update empfangen', icon: '📍' },
+                { time: '13:30', type: 'warning', message: 'Verspätete Schichtübernahme', icon: '⚠️' },
+                { time: '13:15', type: 'success', message: 'Alle Positionen besetzt', icon: '✅' },
+                { time: '13:00', type: 'info', message: 'Tagesschicht begonnen', icon: '🌅' },
+                { time: '12:45', type: 'info', message: 'System-Check erfolgreich', icon: '🔧' }
+            ];
+            
+            return events.map(event => `
+                <div style="display: flex; align-items: start; gap: 1rem; padding: 0.75rem; border-bottom: 1px solid var(--border-color-light);">
+                    <div style="font-size: 1.5rem;">${event.icon}</div>
+                    <div style="flex: 1;">
+                        <div style="font-size: 0.875rem; color: var(--text-primary); font-weight: 500;">
+                            ${event.message}
+                        </div>
+                        <div style="font-size: 0.75rem; color: var(--text-tertiary); margin-top: 0.25rem;">
+                            ${event.time} Uhr
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Reports - Berichte & Statistiken
+        function renderReports() {
+            const allEmployees = users.filter(u => u.role !== 'admin');
+            const totalHours = timeEntries.reduce((sum, e) => {
+                if (e.endTime) {
+                    return sum + (new Date(e.endTime).getTime() - new Date(e.startTime).getTime() - (e.pauseDuration || 0));
+                }
+                return sum;
+            }, 0) / (1000 * 60 * 60); // Convert to hours
+            
+            const totalShifts = shifts.length;
+            const completedShifts = shifts.filter(s => new Date(s.date) < new Date()).length;
+            
+            return `
+                <div style="margin-bottom: 1.5rem;">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <div>
+                            <h3 style="font-size: 1.25rem; font-weight: 600;">Berichte & Statistiken</h3>
+                            <p style="color: var(--text-secondary); font-size: 0.875rem;">Übersicht aller wichtigen Kennzahlen</p>
+                        </div>
+                        <button class="btn-primary">
+                            ${getIcon('download')}
+                            Export PDF
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="stats-grid">
+                    <div class="stat-card green">
+                        <div class="stat-icon">${getIcon('clock')}</div>
+                        <div class="stat-value">${Math.round(totalHours)}</div>
+                        <div class="stat-label">Gesamt-Stunden</div>
+                    </div>
+                    <div class="stat-card blue">
+                        <div class="stat-icon">${getIcon('calendar')}</div>
+                        <div class="stat-value">${completedShifts}</div>
+                        <div class="stat-label">Abgeschlossene Schichten</div>
+                    </div>
+                    <div class="stat-card orange">
+                        <div class="stat-icon">${getIcon('users')}</div>
+                        <div class="stat-value">${allEmployees.length}</div>
+                        <div class="stat-label">Mitarbeiter</div>
+                    </div>
+                    <div class="stat-card emerald">
+                        <div class="stat-icon">📊</div>
+                        <div class="stat-value">${allEmployees.filter(e => e.status === 'aktiv').length}</div>
+                        <div class="stat-label">Aktive MA</div>
+                    </div>
+                </div>
+                
+                <div class="grid-2">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">
+                                📊 Schichten nach Typ
+                            </h3>
+                        </div>
+                        <div class="card-body">
+                            ${renderShiftTypeChart()}
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">
+                                📈 Arbeitsstunden pro Mitarbeiter
+                            </h3>
+                        </div>
+                        <div class="card-body">
+                            ${renderEmployeeHoursChart()}
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">
+                            📅 Schichten-Übersicht (letzte 7 Tage)
+                        </h3>
+                    </div>
+                    <div class="card-body">
+                        ${renderWeeklyShiftsChart()}
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">
+                            📋 Detaillierte Statistiken
+                        </h3>
+                    </div>
+                    <div class="card-body">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Mitarbeiter</th>
+                                    <th>Rolle</th>
+                                    <th style="text-align: right;">Schichten</th>
+                                    <th style="text-align: right;">Stunden</th>
+                                    <th style="text-align: right;">Überstunden</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${allEmployees.map(emp => {
+                                    const empShifts = shifts.filter(s => s.employeeId === emp.id);
+                                    const empTimeEntries = timeEntries.filter(e => e.userId === emp.id);
+                                    const hours = empTimeEntries.reduce((sum, e) => {
+                                        if (e.endTime) {
+                                            return sum + (new Date(e.endTime).getTime() - new Date(e.startTime).getTime() - (e.pauseDuration || 0));
+                                        }
+                                        return sum;
+                                    }, 0) / (1000 * 60 * 60);
+                                    
+                                    return `
+                                        <tr>
+                                            <td>
+                                                <div style="display: flex; align-items: center; gap: 0.75rem;">
+                                                    <div style="width: 32px; height: 32px; background: #10b981; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-weight: 600; font-size: 0.875rem;">
+                                                        ${getInitials(emp.name)}
+                                                    </div>
+                                                    ${emp.name}
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <span class="badge badge-${getRoleBadgeColor(emp.role)}">
+                                                    ${ROLES[emp.role]?.label || emp.role}
+                                                </span>
+                                            </td>
+                                            <td style="text-align: right;">${empShifts.length}</td>
+                                            <td style="text-align: right;">${Math.round(hours)}h</td>
+                                            <td style="text-align: right;">
+                                                <span class="${emp.overtime > 0 ? 'text-positive' : emp.overtime < 0 ? 'text-negative' : ''}">
+                                                    ${emp.overtime > 0 ? '+' : ''}${emp.overtime || 0}h
+                                                </span>
+                                            </td>
+                                        </tr>
+                                    `;
+                                }).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+        }
+        
+        function renderShiftTypeChart() {
+            const types = {};
+            shifts.forEach(shift => {
+                types[shift.type] = (types[shift.type] || 0) + 1;
+            });
+            
+            const colors = {
+                'Veranstaltung': '#10b981',
+                'Objektschutz': '#3b82f6',
+                'Revierdienst': '#f59e0b',
+                'Empfang': '#8b5cf6'
+            };
+            
+            const total = Object.values(types).reduce((a, b) => a + b, 0);
+            
+            return `
+                <div style="display: flex; flex-direction: column; gap: 1rem;">
+                    ${Object.entries(types).map(([type, count]) => {
+                        const percentage = Math.round((count / total) * 100);
+                        return `
+                            <div>
+                                <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                                    <span style="font-weight: 500; color: var(--text-primary);">${type}</span>
+                                    <span style="font-weight: 600; color: var(--text-primary);">${count} (${percentage}%)</span>
+                                </div>
+                                <div style="width: 100%; height: 8px; background: var(--bg-tertiary); border-radius: 4px; overflow: hidden;">
+                                    <div style="width: ${percentage}%; height: 100%; background: ${colors[type] || '#10b981'}; transition: width 0.3s;"></div>
+                                </div>
+                            </div>
+                        `;
+                    }).join('')}
+                </div>
+            `;
+        }
+        
+        function renderEmployeeHoursChart() {
+            const allEmployees = users.filter(u => u.role !== 'admin').slice(0, 5);
+            const maxHours = Math.max(...allEmployees.map(e => e.hours || 0));
+            
+            return `
+                <div style="display: flex; flex-direction: column; gap: 1rem;">
+                    ${allEmployees.map(emp => {
+                        const percentage = maxHours > 0 ? Math.round((emp.hours / maxHours) * 100) : 0;
+                        return `
+                            <div>
+                                <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                                    <span style="font-weight: 500; color: var(--text-primary);">${emp.name}</span>
+                                    <span style="font-weight: 600; color: var(--text-primary);">${emp.hours || 0}h</span>
+                                </div>
+                                <div style="width: 100%; height: 8px; background: var(--bg-tertiary); border-radius: 4px; overflow: hidden;">
+                                    <div style="width: ${percentage}%; height: 100%; background: linear-gradient(90deg, #10b981, #059669); transition: width 0.3s;"></div>
+                                </div>
+                            </div>
+                        `;
+                    }).join('')}
+                </div>
+            `;
+        }
+        
+        function renderWeeklyShiftsChart() {
+            const days = [];
+            const today = new Date();
+            
+            for (let i = 6; i >= 0; i--) {
+                const date = new Date(today);
+                date.setDate(today.getDate() - i);
+                const dateStr = date.toISOString().split('T')[0];
+                const count = shifts.filter(s => s.date === dateStr).length;
+                days.push({
+                    label: date.toLocaleDateString('de-DE', { weekday: 'short' }),
+                    count: count
+                });
+            }
+            
+            const maxCount = Math.max(...days.map(d => d.count), 1);
+            
+            return `
+                <div style="display: flex; align-items: end; gap: 1rem; height: 200px; padding: 1rem;">
+                    ${days.map(day => {
+                        const height = (day.count / maxCount) * 160;
+                        return `
+                            <div style="flex: 1; display: flex; flex-direction: column; align-items: center; gap: 0.5rem;">
+                                <div style="font-weight: 600; color: var(--text-primary);">${day.count}</div>
+                                <div style="width: 100%; height: ${height}px; background: linear-gradient(180deg, #10b981, #059669); border-radius: 0.25rem 0.25rem 0 0; transition: height 0.3s;"></div>
+                                <div style="font-size: 0.75rem; color: var(--text-secondary);">${day.label}</div>
+                            </div>
+                        `;
+                    }).join('')}
+                </div>
+            `;
+        }
+
+        function searchEmployees(term) {
+            const employees = users.filter(u => u.role !== 'admin');
+            const filtered = employees.filter(emp => 
+                emp.name.toLowerCase().includes(term.toLowerCase()) ||
+                emp.regNumber.toLowerCase().includes(term.toLowerCase())
+            );
+            
+            const list = document.getElementById('employeeList');
+            if (filtered.length === 0) {
+                list.innerHTML = '<div class="empty-state"><div class="empty-title">Keine Mitarbeiter gefunden</div></div>';
+            } else {
+                list.innerHTML = filtered.map(emp => {
+                    const empShifts = shifts.filter(s => s.employeeId === emp.id);
+                    const perms = [];
+                    if (emp.permissions) {
+                        if (emp.permissions.canManageShifts) perms.push('Schichten verwalten');
+                        if (emp.permissions.canManageEmployees) perms.push('Personal');
+                        if (emp.permissions.canAssignShifts) perms.push('Zuweisung');
+                    }
+                    
+                    return `
+                        <div class="employee-item">
+                            <div class="employee-left">
+                                <div class="employee-avatar-large">${getInitials(emp.name)}</div>
+                                <div class="employee-details">
+                                    <div class="employee-name">
+                                        ${emp.name}
+                                        <span class="badge badge-${getRoleBadgeColor(emp.role)}">
+                                            ${ROLES[emp.role]?.label || emp.role}
+                                        </span>
+                                    </div>
+                                    <div class="employee-meta">
+                                        ${emp.regNumber || emp.username} • ${empShifts.length} Schichten
+                                    </div>
+                                    ${perms.length > 0 ? `
+                                        <div style="font-size: 0.75rem; color: #10b981; margin-top: 0.25rem;">
+                                            🔑 ${perms.join(', ')}
+                                        </div>
+                                    ` : ''}
+                                </div>
+                            </div>
+                            <div class="employee-actions">
+                                <button class="btn-icon edit" onclick="editEmployee('${emp.id}')">
+                                    ${getIcon('edit')}
+                                </button>
+                                <button class="btn-icon delete" onclick="deleteEmployee('${emp.id}')">
+                                    ${getIcon('trash')}
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+        }
+
+        // Coming Soon & Settings
+        function renderComingSoon(view) {
+            if (view === 'settings') {
+                return renderSettings();
+            }
+            
+            const labels = {
+                timekeeping: 'Zeiterfassung',
+                control: 'Einsatzzentrale',
+                reports: 'Berichte'
+            };
+            
+            return `
+                <div class="empty-state" style="padding: 4rem 1rem;">
+                    <div class="empty-icon">${getIcon(view === 'timekeeping' ? 'clock' : view === 'control' ? 'map' : 'chart')}</div>
+                    <div class="empty-title">${labels[view]}</div>
+                    <div class="empty-text">Diese Funktion kommt bald...</div>
+                </div>
+            `;
+        }
+        
+        function renderSettings() {
+            const darkMode = document.body.classList.contains('dark-mode');
+            
+            return `
+                <div style="max-width: 800px; margin: 0 auto;">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">
+                                ${getIcon('settings')}
+                                Einstellungen
+                            </h3>
+                        </div>
+                        <div class="card-body">
+                            <h4 style="font-weight: 600; margin-bottom: 1rem; color: var(--text-primary);">Darstellung</h4>
+                            
+                            <div class="toggle-container">
+                                <div class="toggle-label">
+                                    🌙 Dark Mode
+                                </div>
+                                <div class="toggle-switch ${darkMode ? 'active' : ''}" onclick="toggleDarkMode()">
+                                    <div class="toggle-slider"></div>
+                                </div>
+                            </div>
+                            
+                            <h4 style="font-weight: 600; margin-top: 2rem; margin-bottom: 1rem; color: var(--text-primary);">Profil</h4>
+                            
+                            <div style="display: flex; align-items: center; gap: 1rem; padding: 1rem; background: var(--bg-tertiary); border-radius: 0.5rem;">
+                                <div class="employee-avatar-large">${getInitials(currentUser.name)}</div>
+                                <div style="flex: 1;">
+                                    <div style="font-weight: 600; color: var(--text-primary);">${currentUser.name}</div>
+                                    <div style="font-size: 0.875rem; color: var(--text-secondary); margin-top: 0.25rem;">
+                                        ${ROLES[currentUser.role]?.label || currentUser.role}
+                                    </div>
+                                    <div style="font-size: 0.875rem; color: var(--text-secondary);">
+                                        ${currentUser.username}
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            ${currentUser.permissions ? `
+                                <h4 style="font-weight: 600; margin-top: 2rem; margin-bottom: 1rem; color: var(--text-primary);">Berechtigungen</h4>
+                                <div style="background: var(--bg-tertiary); padding: 1rem; border-radius: 0.5rem;">
+                                    ${currentUser.permissions.canManageShifts ? `
+                                        <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem; color: #10b981;">
+                                            ${getIcon('check')}
+                                            <span style="font-size: 0.875rem;">Schichten verwalten</span>
+                                        </div>
+                                    ` : ''}
+                                    ${currentUser.permissions.canManageEmployees ? `
+                                        <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem; color: #10b981;">
+                                            ${getIcon('check')}
+                                            <span style="font-size: 0.875rem;">Mitarbeiter verwalten</span>
+                                        </div>
+                                    ` : ''}
+                                    ${currentUser.permissions.canAssignShifts ? `
+                                        <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem; color: #10b981;">
+                                            ${getIcon('check')}
+                                            <span style="font-size: 0.875rem;">Schichten zuweisen</span>
+                                        </div>
+                                    ` : ''}
+                                    ${currentUser.permissions.canViewAllShifts ? `
+                                        <div style="display: flex; align-items: center; gap: 0.5rem; color: #10b981;">
+                                            ${getIcon('check')}
+                                            <span style="font-size: 0.875rem;">Alle Schichten einsehen</span>
+                                        </div>
+                                    ` : ''}
+                                </div>
+                            ` : ''}
+                            
+                            <div style="text-align: center; margin-top: 2rem; padding-top: 2rem; border-top: 1px solid var(--border-color);">
+                                <p style="font-size: 0.875rem; color: var(--text-tertiary); margin-bottom: 0.5rem;">
+                                    VGF Service Planer v2.0
+                                </p>
+                                <p style="font-size: 0.75rem; color: var(--text-tertiary);">
+                                    Mit Rollen, Berechtigungen & Dark Mode
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+        
+        function toggleDarkMode() {
+            document.body.classList.toggle('dark-mode');
+            const isDark = document.body.classList.contains('dark-mode');
+            localStorage.setItem('vgf_darkmode', isDark);
+            renderContent();
+        }
+
+        // Modals
+        function showAddShiftModal() {
+            const employees = users.filter(u => u.role !== 'admin');
+            
+            const modal = document.createElement('div');
+            modal.className = 'modal-overlay';
+            modal.innerHTML = `
+                <div class="modal">
+                    <div class="modal-header">
+                        <h3 class="modal-title">Neue Schicht</h3>
+                        <button class="close-btn" onclick="this.closest('.modal-overlay').remove()">
+                            ${getIcon('x')}
+                        </button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="form-group">
+                            <label class="form-label">Mitarbeiter *</label>
+                            <select id="shiftEmployee" class="form-input">
+                                <option value="">Mitarbeiter wählen...</option>
+                                ${employees.map(emp => `<option value="${emp.id}">${emp.name}</option>`).join('')}
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">Standort *</label>
+                            <input type="text" id="shiftLocation" class="form-input" placeholder="z.B. Messehalle 3">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">Datum *</label>
+                            <input type="date" id="shiftDate" class="form-input" value="${selectedDate}">
+                        </div>
+                        
+                        <div class="grid-2">
+                            <div class="form-group">
+                                <label class="form-label">Von *</label>
+                                <input type="time" id="shiftStart" class="form-input" value="06:00">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Bis *</label>
+                                <input type="time" id="shiftEnd" class="form-input" value="14:00">
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">Typ *</label>
+                            <select id="shiftType" class="form-input">
+                                <option value="Veranstaltung">Veranstaltung</option>
+                                <option value="Objektschutz">Objektschutz</option>
+                                <option value="Revierdienst">Revierdienst</option>
+                                <option value="Empfang">Empfang</option>
+                            </select>
+                        </div>
+                        
+                        <div class="modal-actions">
+                            <button class="btn-secondary" onclick="this.closest('.modal-overlay').remove()">Abbrechen</button>
+                            <button class="btn-submit" onclick="addShift()">Erstellen</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            document.body.appendChild(modal);
+        }
+
+        function addShift() {
+            const employeeId = document.getElementById('shiftEmployee').value;
+            const location = document.getElementById('shiftLocation').value;
+            const date = document.getElementById('shiftDate').value;
+            const startTime = document.getElementById('shiftStart').value;
+            const endTime = document.getElementById('shiftEnd').value;
+            const type = document.getElementById('shiftType').value;
+            
+            if (employeeId && location && date) {
+                shifts.push({
+                    id: Date.now().toString(),
+                    employeeId: employeeId,
+                    location: location,
+                    date: date,
+                    time: `${startTime}-${endTime}`,
+                    type: type,
+                    viewedBy: []
+                });
+                
+                saveData();
+                document.querySelector('.modal-overlay').remove();
+                renderContent();
+            } else {
+                alert('Bitte alle Pflichtfelder ausfüllen');
+            }
+        }
+
+        function editShift(id) {
+            const shift = shifts.find(s => s.id === id);
+            if (!shift) return;
+            
+            const [startTime, endTime] = shift.time.split('-');
+            const employees = users.filter(u => u.role !== 'admin');
+            
+            const modal = document.createElement('div');
+            modal.className = 'modal-overlay';
+            modal.innerHTML = `
+                <div class="modal">
+                    <div class="modal-header">
+                        <h3 class="modal-title">Schicht bearbeiten</h3>
+                        <button class="close-btn" onclick="this.closest('.modal-overlay').remove()">
+                            ${getIcon('x')}
+                        </button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="form-group">
+                            <label class="form-label">Mitarbeiter *</label>
+                            <select id="editShiftEmployee" class="form-input">
+                                <option value="">Mitarbeiter wählen...</option>
+                                ${employees.map(emp => `<option value="${emp.id}" ${emp.id === shift.employeeId ? 'selected' : ''}>${emp.name}</option>`).join('')}
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">Standort *</label>
+                            <input type="text" id="editShiftLocation" class="form-input" value="${shift.location}">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">Datum *</label>
+                            <input type="date" id="editShiftDate" class="form-input" value="${shift.date}">
+                        </div>
+                        
+                        <div class="grid-2">
+                            <div class="form-group">
+                                <label class="form-label">Von *</label>
+                                <input type="time" id="editShiftStart" class="form-input" value="${startTime}">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Bis *</label>
+                                <input type="time" id="editShiftEnd" class="form-input" value="${endTime}">
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">Typ *</label>
+                            <select id="editShiftType" class="form-input">
+                                <option value="Veranstaltung" ${shift.type === 'Veranstaltung' ? 'selected' : ''}>Veranstaltung</option>
+                                <option value="Objektschutz" ${shift.type === 'Objektschutz' ? 'selected' : ''}>Objektschutz</option>
+                                <option value="Revierdienst" ${shift.type === 'Revierdienst' ? 'selected' : ''}>Revierdienst</option>
+                                <option value="Empfang" ${shift.type === 'Empfang' ? 'selected' : ''}>Empfang</option>
+                            </select>
+                        </div>
+                        
+                        <div class="modal-actions">
+                            <button class="btn-secondary" onclick="this.closest('.modal-overlay').remove()">Abbrechen</button>
+                            <button class="btn-submit" onclick="updateShift('${id}')">Speichern</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            document.body.appendChild(modal);
+        }
+
+        function updateShift(id) {
+            const shift = shifts.find(s => s.id === id);
+            if (!shift) return;
+            
+            shift.employeeId = document.getElementById('editShiftEmployee').value;
+            shift.location = document.getElementById('editShiftLocation').value;
+            shift.date = document.getElementById('editShiftDate').value;
+            const startTime = document.getElementById('editShiftStart').value;
+            const endTime = document.getElementById('editShiftEnd').value;
+            shift.time = `${startTime}-${endTime}`;
+            shift.type = document.getElementById('editShiftType').value;
+            
+            saveData();
+            document.querySelector('.modal-overlay').remove();
+            renderContent();
+        }
+
+        function deleteShift(id) {
+            if (confirm('Möchten Sie diese Schicht wirklich löschen?')) {
+                shifts = shifts.filter(s => s.id !== id);
+                saveData();
+                renderContent();
+            }
+        }
+
+        function showAddEmployeeModal() {
+            const modal = document.createElement('div');
+            modal.className = 'modal-overlay';
+            modal.innerHTML = `
+                <div class="modal">
+                    <div class="modal-header">
+                        <h3 class="modal-title">Neuer Mitarbeiter</h3>
+                        <button class="close-btn" onclick="this.closest('.modal-overlay').remove()">
+                            ${getIcon('x')}
+                        </button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="form-group">
+                            <label class="form-label">Name *</label>
+                            <input type="text" id="empName" class="form-input" placeholder="Max Mustermann">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">Benutzername *</label>
+                            <input type="text" id="empUsername" class="form-input" placeholder="max">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">Passwort *</label>
+                            <input type="password" id="empPassword" class="form-input" placeholder="Mindestens 6 Zeichen">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">Bewacher-Nr.</label>
+                            <input type="text" id="empRegNumber" class="form-input" placeholder="BW-12345">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">Rolle / Position</label>
+                            <select id="empRole" class="form-input">
+                                ${Object.keys(ROLES).filter(r => r !== 'admin').map(role => 
+                                    `<option value="${role}">${ROLES[role].label}</option>`
+                                ).join('')}
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">E-Mail</label>
+                            <input type="email" id="empEmail" class="form-input" placeholder="mitarbeiter@vgf-service.de">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">Telefon</label>
+                            <input type="tel" id="empPhone" class="form-input" placeholder="+49 151 12345678">
+                        </div>
+                        
+                        <div class="permissions-group">
+                            <div class="permissions-title">
+                                ${getIcon('key')}
+                                Berechtigungen
+                            </div>
+                            <div class="permission-item">
+                                <input type="checkbox" id="permManageShifts">
+                                <label for="permManageShifts">Schichten verwalten</label>
+                            </div>
+                            <div class="permission-item">
+                                <input type="checkbox" id="permManageEmployees">
+                                <label for="permManageEmployees">Mitarbeiter verwalten</label>
+                            </div>
+                            <div class="permission-item">
+                                <input type="checkbox" id="permAssignShifts">
+                                <label for="permAssignShifts">Schichten zuweisen</label>
+                            </div>
+                            <div class="permission-item">
+                                <input type="checkbox" id="permViewAll">
+                                <label for="permViewAll">Alle Schichten sehen</label>
+                            </div>
+                        </div>
+                        
+                        <div class="modal-actions">
+                            <button class="btn-secondary" onclick="this.closest('.modal-overlay').remove()">Abbrechen</button>
+                            <button class="btn-submit" onclick="addEmployee()">Erstellen</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            document.body.appendChild(modal);
+        }
+
+        function addEmployee() {
+            const name = document.getElementById('empName').value;
+            const username = document.getElementById('empUsername').value;
+            const password = document.getElementById('empPassword').value;
+            const regNumber = document.getElementById('empRegNumber').value;
+            const role = document.getElementById('empRole').value;
+            const email = document.getElementById('empEmail').value;
+            const phone = document.getElementById('empPhone').value;
+            
+            if (!name || !username || !password) {
+                alert('Bitte Name, Benutzername und Passwort ausfüllen');
+                return;
+            }
+            
+            if (password.length < 6) {
+                alert('Das Passwort muss mindestens 6 Zeichen lang sein.');
+                return;
+            }
+            
+            if (users.find(u => u.username === username)) {
+                alert('Dieser Benutzername existiert bereits!');
+                return;
+            }
+            
+            const permissions = {
+                canManageShifts: document.getElementById('permManageShifts').checked,
+                canManageEmployees: document.getElementById('permManageEmployees').checked,
+                canAssignShifts: document.getElementById('permAssignShifts').checked,
+                canViewAllShifts: document.getElementById('permViewAll').checked,
+                canEditOwnShifts: true
+            };
+            
+            users.push({
+                id: Date.now().toString(),
+                name: name,
+                username: username,
+                password: password,
+                role: role,
+                status: 'aktiv',
+                hours: 0,
+                overtime: 0,
+                regNumber: regNumber,
+                pushNotification: false,
+                lastSeen: new Date().toLocaleString('de-DE'),
+                email: email,
+                phone: phone,
+                permissions: permissions
+            });
+            
+            saveData();
+            document.querySelector('.modal-overlay').remove();
+            renderContent();
+            
+            const perms = [];
+            if (permissions.canManageShifts) perms.push('- Schichten verwalten');
+            if (permissions.canManageEmployees) perms.push('- Mitarbeiter verwalten');
+            if (permissions.canAssignShifts) perms.push('- Schichten zuweisen');
+            if (permissions.canViewAllShifts) perms.push('- Alle Schichten sehen');
+            
+            alert(`Mitarbeiter ${name} wurde erstellt!\n\nRolle: ${ROLES[role].label}\n\nLogin:\nBenutzername: ${username}\nPasswort: ${password}\n\n${perms.length > 0 ? 'Berechtigungen:\n' + perms.join('\n') : 'Keine erweiterten Berechtigungen'}`);
+        }
+
+        function editEmployee(id) {
+            const employee = users.find(u => u.id === id);
+            if (!employee) return;
+            
+            const modal = document.createElement('div');
+            modal.className = 'modal-overlay';
+            modal.innerHTML = `
+                <div class="modal">
+                    <div class="modal-header">
+                        <h3 class="modal-title">Mitarbeiter bearbeiten</h3>
+                        <button class="close-btn" onclick="this.closest('.modal-overlay').remove()">
+                            ${getIcon('x')}
+                        </button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="form-group">
+                            <label class="form-label">Name *</label>
+                            <input type="text" id="editEmpName" class="form-input" value="${employee.name}">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">Benutzername *</label>
+                            <input type="text" id="editEmpUsername" class="form-input" value="${employee.username}">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">Passwort (leer lassen für keine Änderung)</label>
+                            <input type="password" id="editEmpPassword" class="form-input" placeholder="Neues Passwort">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">Bewacher-Nr.</label>
+                            <input type="text" id="editEmpRegNumber" class="form-input" value="${employee.regNumber || ''}">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">Rolle / Position</label>
+                            <select id="editEmpRole" class="form-input">
+                                ${Object.keys(ROLES).filter(r => r !== 'admin').map(role => 
+                                    `<option value="${role}" ${employee.role === role ? 'selected' : ''}>${ROLES[role].label}</option>`
+                                ).join('')}
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">E-Mail</label>
+                            <input type="email" id="editEmpEmail" class="form-input" value="${employee.email || ''}">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">Telefon</label>
+                            <input type="tel" id="editEmpPhone" class="form-input" value="${employee.phone || ''}">
+                        </div>
+                        
+                        <div class="permissions-group">
+                            <div class="permissions-title">
+                                ${getIcon('key')}
+                                Berechtigungen
+                            </div>
+                            <div class="permission-item">
+                                <input type="checkbox" id="editPermManageShifts" ${employee.permissions?.canManageShifts ? 'checked' : ''}>
+                                <label for="editPermManageShifts">Schichten verwalten</label>
+                            </div>
+                            <div class="permission-item">
+                                <input type="checkbox" id="editPermManageEmployees" ${employee.permissions?.canManageEmployees ? 'checked' : ''}>
+                                <label for="editPermManageEmployees">Mitarbeiter verwalten</label>
+                            </div>
+                            <div class="permission-item">
+                                <input type="checkbox" id="editPermAssignShifts" ${employee.permissions?.canAssignShifts ? 'checked' : ''}>
+                                <label for="editPermAssignShifts">Schichten zuweisen</label>
+                            </div>
+                            <div class="permission-item">
+                                <input type="checkbox" id="editPermViewAll" ${employee.permissions?.canViewAllShifts ? 'checked' : ''}>
+                                <label for="editPermViewAll">Alle Schichten sehen</label>
+                            </div>
+                        </div>
+                        
+                        <div class="modal-actions">
+                            <button class="btn-secondary" onclick="this.closest('.modal-overlay').remove()">Abbrechen</button>
+                            <button class="btn-submit" onclick="updateEmployee('${id}')">Speichern</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            document.body.appendChild(modal);
+        }
+
+        function updateEmployee(id) {
+            const employee = users.find(u => u.id === id);
+            if (!employee) return;
+            
+            const name = document.getElementById('editEmpName').value;
+            const username = document.getElementById('editEmpUsername').value;
+            const password = document.getElementById('editEmpPassword').value;
+            
+            if (!name || !username) {
+                alert('Bitte Name und Benutzername ausfüllen');
+                return;
+            }
+            
+            const existingUser = users.find(u => u.username === username && u.id !== id);
+            if (existingUser) {
+                alert('Dieser Benutzername wird bereits von einem anderen Mitarbeiter verwendet!');
+                return;
+            }
+            
+            if (password && password.length < 6) {
+                alert('Das Passwort muss mindestens 6 Zeichen lang sein.');
+                return;
+            }
+            
+            employee.name = name;
+            employee.username = username;
+            if (password) employee.password = password;
+            employee.regNumber = document.getElementById('editEmpRegNumber').value;
+            employee.role = document.getElementById('editEmpRole').value;
+            employee.email = document.getElementById('editEmpEmail').value;
+            employee.phone = document.getElementById('editEmpPhone').value;
+            employee.permissions = {
+                canManageShifts: document.getElementById('editPermManageShifts').checked,
+                canManageEmployees: document.getElementById('editPermManageEmployees').checked,
+                canAssignShifts: document.getElementById('editPermAssignShifts').checked,
+                canViewAllShifts: document.getElementById('editPermViewAll').checked,
+                canEditOwnShifts: true
+            };
+            
+            saveData();
+            document.querySelector('.modal-overlay').remove();
+            renderContent();
+            alert(`Mitarbeiter ${name} wurde aktualisiert!`);
+        }
+
+        function deleteEmployee(id) {
+            if (confirm('Möchten Sie diesen Mitarbeiter wirklich löschen? Alle zugewiesenen Schichten werden freigegeben.')) {
+                users = users.filter(u => u.id !== id);
+                shifts = shifts.map(s => s.employeeId === id ? {...s, employeeId: null} : s);
+                saveData();
+                renderContent();
+            }
+        }
+
+        // Helper Functions
+        function getInitials(name) {
+            return name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2);
+        }
+
+        function getRoleBadgeColor(role) {
+            const colors = {
+                admin: 'red',
+                supervisor: 'purple',
+                teamleader: 'blue',
+                security_guard: 'gray',
+                trainee: 'gray',
+                doorman: 'gray',
+                event_security: 'gray',
+                patrol: 'gray',
+                reception: 'gray'
+            };
+            return colors[role] || 'gray';
+        }
+
+        function getIcon(name) {
+            const icons = {
+                chart: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>',
+                calendar: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>',
+                users: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>',
+                clock: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>',
+                map: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>',
+                download: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>',
+                settings: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"></circle><path d="M12 1v6m0 6v6m5.66-13.66l-4.24 4.24m0 6l-4.24 4.24M23 12h-6m-6 0H1m18.36 5.64l-4.24-4.24m0-6l-4.24-4.24"></path></svg>',
+                bell: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>',
+                plus: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>',
+                edit: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>',
+                trash: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>',
+                search: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.35-4.35"></path></svg>',
+                check: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg>',
+                alert: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>',
+                mail: '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>',
+                key: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"></path></svg>',
+                x: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>'
+            };
+            return icons[name] || '';
+        }
+
+        // Start App
+        init();
+    </script>
+</body>
+</html>
